@@ -681,7 +681,7 @@
 .landing-subpage .landing-section__heading :is(span, p) { color: #f0d9ff; }
 .landing-subpage .landing-section__heading h1 { font-size: clamp(34px, 4vw, 48px); line-height: 1.08; letter-spacing: -.045em; }
 
-/* "Šta vidi vaš klijent": the real booking screens in a phone, three messages linked to it, step pills. */
+/* "Šta vidi vaš klijent": the real booking screens in a phone, four messages linked to it, step pills. */
 .landing-story #client {
   min-height: calc(100svh - 72px);
   display: grid;
@@ -778,17 +778,46 @@
   background: #281632;
   color: #fff6ff;
 }
-.landing-client__note strong { font-size: .96rem; }
+.landing-client__note strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .96rem; }
 .landing-client__note span { color: #f1dff8; font-size: .875rem; line-height: 1.5; }
-.landing-client__note--1 { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; margin-top: 12%; }
-.landing-client__note--2 { grid-column: 3; grid-row: 1; justify-self: start; align-self: start; margin-top: 4%; }
-.landing-client__note--3 { grid-column: 3; grid-row: 1; justify-self: start; align-self: end; margin-bottom: 18%; }
+.landing-client__plan { padding: 2px 8px; border: 1px solid #db9cff; border-radius: 999px; color: #fff; background: #6d28d9; font-size: .7rem; font-weight: 800; letter-spacing: .04em; }
+/* Two messages on each side of the phone, mirrored: one level with the top of the phone, one with its lower part
+   (above the step pills). */
+.landing-client__note--1, .landing-client__note--2 { grid-column: 1; grid-row: 1; justify-self: end; }
+.landing-client__note--3, .landing-client__note--4 { grid-column: 3; grid-row: 1; justify-self: start; }
+.landing-client__note--1, .landing-client__note--3 { align-self: start; margin-top: calc(var(--phone-h) * .06); }
+.landing-client__note--2, .landing-client__note--4 { align-self: end; margin-bottom: calc(var(--phone-h) * .06 + 50px); }
+
+/* SMS step: lock screen with the confirmation and the reminder, in the booking app's 360px coordinates. */
+.landing-sms {
+  height: 100%;
+  padding: 70px 14px 24px;
+  color: #fff;
+  background: radial-gradient(120% 60% at 20% 0%, #6a3a8e, transparent 62%), radial-gradient(90% 55% at 100% 100%, #44206b, transparent 70%), #170c24;
+}
+.landing-sms__top { display: grid; justify-items: center; gap: 2px; margin-bottom: 34px; }
+.landing-sms__top span { font-size: 18px; font-weight: 600; opacity: .86; }
+.landing-sms__top strong { font-size: 86px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.landing-sms__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.landing-sms__tag { display: block; margin: 0 0 6px 8px; color: #eccfff; font-size: 14px; font-weight: 700; }
+.landing-sms__card { padding: 12px 14px 14px; border-radius: 22px; color: #1d1426; background: #fffffff0; box-shadow: 0 10px 26px #05010c70; }
+.landing-sms__head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: #625770; font-size: 13px; }
+.landing-sms__head b { font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.landing-sms__head time { margin-left: auto; }
+.landing-sms__icon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; background: #34c759; }
+.landing-sms__card p { margin: 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
 .landing-client__links { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .landing-client__links path { fill: none; stroke: rgba(255, 255, 255, .25); stroke-width: 1.5; }
 .landing-client__links circle { fill: #eccfff; filter: drop-shadow(0 0 5px #c48cff); }
 @media (prefers-reduced-motion: no-preference) {
   .landing-client__view.is-entering { animation: landing-client-enter .3s ease both; }
   .landing-client__view.is-leaving { animation: landing-client-leave .3s ease both; }
+  /* Into the SMS step the booking screen stays put and the lock screen fades in over it, so the phone darkens. */
+  .landing-client__view.is-dimming { animation: landing-client-dim .3s ease both; }
+  .landing-sms__item { animation: landing-sms-drop .55s cubic-bezier(.3, 1.45, .6, 1) both; animation-delay: .35s; }
+  .landing-sms__item + .landing-sms__item { animation-delay: .75s; }
+  @keyframes landing-client-dim { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes landing-sms-drop { from { opacity: 0; transform: translateY(-56px); } to { opacity: 1; transform: none; } }
   @keyframes landing-client-enter { from { opacity: 0; transform: translateX(40%); } to { opacity: 1; transform: none; } }
   @keyframes landing-client-leave { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-40%); } }
   @keyframes landing-client-tap { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }

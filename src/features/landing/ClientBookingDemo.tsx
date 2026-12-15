@@ -7,15 +7,21 @@ import { PublicBookingSuccess } from "@/features/public-booking/components/Publi
 import { PublicServiceStep } from "@/features/public-booking/components/PublicServiceStep";
 import { PublicTimeStep } from "@/features/public-booking/components/PublicTimeStep";
 import { addDaysToDateKey, formatDateLong, formatTimeRange } from "@/features/public-booking/publicBookingFormat";
+import { buildBookingConfirmationSms } from "@/features/public-booking/sms/bookingConfirmationSmsTemplate";
 import type { PublicAvailabilitySlot, PublicEmployee, PublicSalon, PublicService } from "@/features/public-booking/types";
+import { buildAppointmentReminderSms } from "@/features/reminders/services/appointmentReminderTemplate";
+import { buildManageLink } from "@/lib/publicBookingManage/manageToken";
+import { SITE_URL } from "@/lib/siteUrl";
 
 // "Šta vidi vaš klijent": the real public booking components (/book/[slug]) with demo data,
 // rendered at the booking page's mobile width inside a phone frame and played as a loop.
 // The phone is decorative (aria-hidden + inert); the step pills are the only controls.
 
 const TIME_ZONE = "Europe/Belgrade";
-const STEP_LABELS = ["Usluga", "Zaposleni", "Termin", "Potvrda"] as const;
+const STEP_LABELS = ["Usluga", "Zaposleni", "Termin", "Potvrda", "SMS"] as const;
+const SMS_STEP = 4;
 const STEP_MS = 2500;
+const SMS_STEP_MS = 5200;
 const TAP_MS = 1050;
 const PICK_MS = 1450;
 const LEAVE_MS = 300;
@@ -38,6 +44,11 @@ const SERVICE = services[0];
 const EMPLOYEE = employees[1];
 const SLOT_TIMES = ["09:00", "10:00", "11:30", "13:00", "14:30", "16:00"];
 const PICKED_TIME = "11:30";
+// SMS step: the salon's default reminder time (salon_reminder_settings.hours_before = 24), an invented private link of
+// the real length, and the booking made earlier on the day the reminder arrives.
+const REMINDER_HOURS = 24;
+const DEMO_MANAGE_TOKEN = "q7Lk2xWm9RtP4vNc8HsJ3bYf6GdA1eZu5KoQ0iTnVwX";
+const BOOKED_AT = "09:41";
 function tapTarget(screen: HTMLElement, step: number) {
   if (step === 0) return screen.querySelector<HTMLElement>(".pb-service");
   if (step === 1) return screen.querySelectorAll<HTMLElement>(".pb-chip-employee")[1] ?? null;
@@ -48,7 +59,8 @@ function tapTarget(screen: HTMLElement, step: number) {
 const NOTES = [
   { title: "Radi 24/7", text: "Klijenti zakazuju i kad je salon zatvoren." },
   { title: "Bez instalacije", text: "Samo link: Instagram, sajt ili poruka." },
-  { title: "Potvrda odmah", text: "Klijent odmah vidi potvrdu, a vi dobijate obaveštenje." },
+  { title: "Vi ste odmah u toku", text: "Novi termin se odmah pojavi u vašem kalendaru, uz obaveštenje." },
+  { title: "SMS podsetnici", text: "Potvrda odmah po online zakazivanju i podsetnik pre termina. Vi birate koliko sati ranije.", plan: "Pro" },
 ] as const;
 
 const noop = () => {};
@@ -60,6 +72,30 @@ function subscribeToReducedMotion(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
+function SmsBubbleIcon() {
+  return <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.5 6.1L5 21l4.1-2.3c.9.2 1.9.3 2.9.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z" /></svg>;
+}
+
+// Lock screen at the moment the reminder arrives. Both texts come from the real SMS templates: the standard
+// confirmation (sent until the salon picks a style) and the reminder.
+function SmsScreen({ slot }: { slot: PublicAvailabilitySlot }) {
+  const reminderAt = new Date(new Date(slot.startTime).getTime() - REMINDER_HOURS * 3_600_000);
+  const confirmation = buildBookingConfirmationSms({
+    salonName: salon.name, appointmentStart: slot.startTime, salonTimezone: TIME_ZONE, manageLink: buildManageLink(SITE_URL, DEMO_MANAGE_TOKEN),
+  });
+  const reminder = buildAppointmentReminderSms({ salonName: salon.name, appointmentStart: slot.startTime, salonTimezone: TIME_ZONE, now: reminderAt });
+  const clock = new Intl.DateTimeFormat("sr-Latn-RS", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(reminderAt);
+  const day = new Intl.DateTimeFormat("sr-Latn-RS", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" }).format(reminderAt);
+  const head = (time: string) => <div className="landing-sms__head"><span className="landing-sms__icon"><SmsBubbleIcon /></span><b>Poruke</b><time>{time}</time></div>;
+  return <div className="landing-sms">
+    <div className="landing-sms__top"><span>{day}</span><strong>{clock}</strong></div>
+    <ol className="landing-sms__list">
+      <li className="landing-sms__item"><div className="landing-sms__card">{head(BOOKED_AT)}<p>{confirmation}</p></div></li>
+      <li className="landing-sms__item"><small className="landing-sms__tag">{REMINDER_HOURS}h pre termina</small><div className="landing-sms__card">{head("sada")}<p>{reminder}</p></div></li>
+    </ol>
+  </div>;
+}
+
 function DemoScreen({ step, picked, date, slots }: { step: number; picked: boolean; date: string; slots: PublicAvailabilitySlot[] }) {
   const slot = step === 2 && picked ? slots.find((item) => item.startTime === zonedDateTimeToUtc(date, PICKED_TIME, TIME_ZONE).toISOString()) ?? null : null;
   if (step === 0) return <div className="pb-shell">
@@ -69,6 +105,7 @@ function DemoScreen({ step, picked, date, slots }: { step: number; picked: boole
       <button type="button" className="pb-button" disabled={!picked}>Dalje</button>
     </PublicBookingBar>
   </div>;
+  if (step === SMS_STEP) return <SmsScreen slot={slots[2]} />;
   if (step === 3) return <div className="pb-shell">
     <PublicBookingProgress step={4} />
     <PublicBookingSuccess date={date} employee={EMPLOYEE} manageToken={null} salonName={salon.name} service={SERVICE} slot={slots[2]} timeZone={TIME_ZONE} onBookAnother={noop} />
@@ -164,7 +201,7 @@ export function ClientBookingDemo() {
       }, TAP_MS));
       timers.push(window.setTimeout(() => setPicked(true), PICK_MS));
     }
-    timers.push(window.setTimeout(() => goTo((step + 1) % STEP_LABELS.length, false), STEP_MS));
+    timers.push(window.setTimeout(() => goTo((step + 1) % STEP_LABELS.length, false), step === SMS_STEP ? SMS_STEP_MS : STEP_MS));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [running, step, goTo]);
 
@@ -213,13 +250,13 @@ export function ClientBookingDemo() {
       </g>)}
     </svg>
     <ul className="landing-client__notes">
-      {NOTES.map((note, index) => <li key={note.title} className={`landing-client__note landing-client__note--${index + 1}`}><strong>{note.title}</strong><span>{note.text}</span></li>)}
+      {NOTES.map((note, index) => <li key={note.title} className={`landing-client__note landing-client__note--${index + 1}`}><strong>{note.title}{"plan" in note && <> <small className="landing-client__plan">{note.plan}</small></>}</strong><span>{note.text}</span></li>)}
     </ul>
     <div className="landing-client__device">
       <div className="landing-client__phone" aria-hidden="true" inert>
         <div className="landing-client__screen">
-          {mounted && leaving && <div className="landing-client__view is-leaving"><div className="landing-client__app public-booking-page"><DemoScreen step={leaving.step} picked={leaving.picked} date={date} slots={slots} /></div></div>}
-          {mounted && <div key={step} className={`landing-client__view${leaving ? " is-entering" : ""}`}>
+          {mounted && leaving && <div className={`landing-client__view ${step === SMS_STEP ? "is-held" : "is-leaving"}`}><div className="landing-client__app public-booking-page"><DemoScreen step={leaving.step} picked={leaving.picked} date={date} slots={slots} /></div></div>}
+          {mounted && <div key={step} className={`landing-client__view${leaving ? (step === SMS_STEP ? " is-dimming" : " is-entering") : ""}`}>
             <div className="landing-client__app public-booking-page" ref={app}>
               <DemoScreen step={step} picked={picked} date={date} slots={slots} />
               {tap && <span key={tap.key} className="landing-client__tap" style={{ left: tap.x, top: tap.y }} />}
@@ -227,7 +264,7 @@ export function ClientBookingDemo() {
           </div>}
         </div>
       </div>
-      <p className="landing-client__sr">Primer zakazivanja na telefonu klijenta: izbor usluge, zaposlenog i termina, pa potvrda da je termin zakazan.</p>
+      <p className="landing-client__sr">Primer zakazivanja na telefonu klijenta: izbor usluge, zaposlenog i termina, potvrda da je termin zakazan, pa SMS potvrda i SMS podsetnik 24 sata pre termina.</p>
       <div className="landing-client__steps" role="group" aria-label="Koraci zakazivanja">
         {STEP_LABELS.map((label, index) => <button key={label} type="button" aria-pressed={index === step} onClick={() => jump(index)}><span aria-hidden="true" />{label}</button>)}
       </div>

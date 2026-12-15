@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarCheck, CalendarDays, Check, Link2 } from "lucide-react";
+import { Children, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 const HORIZONTAL = "(min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)";
 
@@ -83,46 +82,9 @@ export function LandingStory({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <div className="landing-story" ref={story}>
+  return <div className="landing-story" ref={story} style={{ "--story-panels": Children.count(children) } as CSSProperties}>
     <div className="landing-story__viewport" ref={rail}>
       <div className="landing-story__track" ref={track}>{children}</div>
     </div>
   </div>;
-}
-
-const TIMES = ["16:00", "17:30", "18:00"] as const;
-type Time = (typeof TIMES)[number];
-
-export function BookingDemo() {
-  const [selectedTime, setSelectedTime] = useState<Time>("17:30");
-  const [bookedTime, setBookedTime] = useState<Time | null>(null);
-
-  return <section className="landing-section landing-booking-demo" id="booking-demo" tabIndex={-1}>
-    <div className="landing-shell">
-      <div className="landing-section__heading">
-        <span>Interaktivni demo</span>
-        <h2>Od telefona do kalendara.</h2>
-        <p>Isprobajte kako klijent zakaže termin preko linka salona. Demo koristi izmišljene podatke.</p>
-      </div>
-      <div className="landing-booking-demo__grid">
-        <article>
-          <h3><Link2 aria-hidden="true" /> Klijent bira termin</h3>
-          <p>Šišanje · Sutra · 30 min</p>
-          <div className="landing-booking-demo__times" role="group" aria-label="Slobodni termini">
-            {TIMES.map((time) => <button key={time} type="button" aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)}>{time}</button>)}
-          </div>
-          <button type="button" className="landing-button" onClick={() => setBookedTime(selectedTime)}>Potvrdi probni termin</button>
-        </article>
-        <article>
-          <h3><CalendarDays aria-hidden="true" /> Kalendar salona</h3>
-          <p>Sutra</p>
-          <div role="status" className="landing-booking-demo__result">
-            {bookedTime
-              ? <div key={bookedTime}><CalendarCheck aria-hidden="true" /><strong>{bookedTime} · Šišanje</strong><span><Check aria-hidden="true" /> Probni termin potvrđen</span></div>
-              : <p>Ovde će se pojaviti potvrđeni probni termin.</p>}
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>;
 }

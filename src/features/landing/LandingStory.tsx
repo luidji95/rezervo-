@@ -8,6 +8,7 @@ export function LandingStory({ children }: { children: ReactNode }) {
   const story = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const container = story.current;
@@ -22,6 +23,7 @@ export function LandingStory({ children }: { children: ReactNode }) {
     let frame = 0;
     let lastWheel = -Infinity;
     let slideStarted = -Infinity;
+    let lastDirection = 0;
 
     const scrollDistance = () => container.offsetHeight - viewport.offsetHeight;
     const update = () => {
@@ -31,6 +33,9 @@ export function LandingStory({ children }: { children: ReactNode }) {
         ? Math.min(1, Math.max(0, -container.getBoundingClientRect().top / distance))
         : 0;
       panels.style.setProperty("--story-offset", `${-fraction * (sections.length - 1) * 100}%`);
+      const index = Math.round(fraction * (sections.length - 1));
+      if (previous) previous.disabled = index === 0;
+      if (next) next.disabled = index === sections.length - 1;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -65,7 +70,9 @@ export function LandingStory({ children }: { children: ReactNode }) {
     function advanceScene(event: WheelEvent) {
       if (!media.matches || event.ctrlKey || event.defaultPrevented || event.deltaY === 0) return;
       const target = event.target instanceof Element ? event.target : null;
-      if (!target?.closest(".landing-page") || target.closest(".landing-modal, .landing-faq__list")) return;
+      if (!target?.closest(".landing-page") || target.closest(".landing-modal")) return;
+      const faq = target.closest<HTMLElement>(".landing-faq__list");
+      if (faq && (event.deltaY < 0 ? faq.scrollTop > 1 : faq.scrollTop + faq.clientHeight < faq.scrollHeight - 1)) return;
 
       const distance = scrollDistance();
       if (distance <= 0) return;
@@ -73,18 +80,34 @@ export function LandingStory({ children }: { children: ReactNode }) {
 
       const now = performance.now();
       const previousWheel = lastWheel;
+      const direction = Math.sign(event.deltaY);
+      const continuesGesture = direction === lastDirection && now - previousWheel < 110;
       lastWheel = now;
+      lastDirection = direction;
       // Cancel the remaining momentum from the same trackpad gesture.
-      if (now - previousWheel < 110 || now - slideStarted < 440) return;
+      if (continuesGesture || now - slideStarted < 440) return;
 
       const offset = -container!.getBoundingClientRect().top;
       const step = distance / (sections.length - 1);
       const currentIndex = Math.round(offset / step);
-      const nextIndex = Math.max(0, Math.min(sections.length - 1, currentIndex + Math.sign(event.deltaY)));
+      const nextIndex = Math.max(0, Math.min(sections.length - 1, currentIndex + direction));
       if (nextIndex === currentIndex) return;
       slideStarted = now;
       navigate(sections[nextIndex].id, "smooth");
     }
+
+    const navigation = controls.current;
+    const previous = navigation?.querySelector<HTMLButtonElement>('[data-step="-1"]');
+    const next = navigation?.querySelector<HTMLButtonElement>('[data-step="1"]');
+    function stepBy(event: MouseEvent) {
+      if (!(event.target instanceof HTMLButtonElement)) return;
+      const distance = scrollDistance();
+      if (distance <= 0) return;
+      const index = Math.round(-container!.getBoundingClientRect().top * (sections.length - 1) / distance);
+      const destination = sections[index + Number(event.target.dataset.step)];
+      if (destination) navigate(destination.id, "smooth");
+    }
+    navigation?.addEventListener("click", stepBy);
 
     const followHash = () => navigate(window.location.hash.slice(1), "instant");
     const page = container.closest(".landing-page");
@@ -100,6 +123,7 @@ export function LandingStory({ children }: { children: ReactNode }) {
 
     return () => {
       cancelAnimationFrame(frame);
+      navigation?.removeEventListener("click", stepBy);
       page?.removeEventListener("click", followAnchor as EventListener);
       panels.removeEventListener("focusin", followFocus);
       window.removeEventListener("scroll", schedule);
@@ -113,6 +137,10 @@ export function LandingStory({ children }: { children: ReactNode }) {
   return <div className="landing-story" ref={story} style={{ "--story-panels": Children.count(children) } as CSSProperties}>
     <div className="landing-story__viewport" ref={rail}>
       <div className="landing-story__track" ref={track}>{children}</div>
+      <div className="landing-story__controls" ref={controls} role="group" aria-label="Navigacija kroz sekcije">
+        <button type="button" data-step="-1" disabled>Prethodna</button>
+        <button type="button" data-step="1">Sledeća</button>
+      </div>
     </div>
   </div>;
 }

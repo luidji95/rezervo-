@@ -366,3 +366,41 @@
   #features .landing-showcase-wrap { inset: 65% 232px auto; transform: translateY(-50%); }
   #faq .landing-faq__list { max-height: calc(100svh - 220px); overflow: auto; overscroll-behavior: contain; }
 }
+
+.landing-story__controls { display: none; }
+.landing-story #contact {
+  display: grid;
+  place-items: center;
+  min-height: 66svh;
+}
+.landing-story #contact > .landing-shell { margin-block: 0; }
+.landing-hero h1 { font-size: clamp(35px, 4.05vw, 68px); }
+@media (max-width: 720px) {
+  .landing-hero h1 { font-size: clamp(29px, 7.4vw, 50px); }
+}
+@media (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .landing-story__controls {
+    position: absolute;
+    right: clamp(16px, 4vw, 64px);
+    bottom: 78px;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+  }
+  .landing-story__controls button {
+    border: 1px solid #9072a8;
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: #fff7ff;
+    background: #2d1c3d;
+  }
+  .landing-story__controls button:disabled { opacity: .48; cursor: default; }
+  #features .landing-feature-grid { grid-template-columns: repeat(2, minmax(0, 190px)); gap: 50px 24px; padding-block: 24px; }
+  #features .landing-feature-grid::before { inset: 0 5%; }
+  #features .landing-showcase-wrap { inset-inline: 205px; }
+  #features .landing-showcase-wrap .landing-showcase { padding: 19px; gap: 16px; }
+  #features .landing-showcase__copy h3 { font-size: 21px; }
+  #features .landing-showcase__copy :is(p, li) { font-size: 14px; }
+  #product .landing-preview-grid > button:nth-child(even) { margin-top: clamp(135px, 20vh, 220px); }
+  .landing-story #contact { min-height: 0; padding-block: 72px; }
+}

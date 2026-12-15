@@ -693,7 +693,7 @@
 .landing-story #client .landing-section__heading :is(span, p) { color: #f0d9ff; }
 .landing-story #client .landing-section__heading p { max-width: 760px; }
 .landing-client {
-  --phone-h: clamp(360px, calc(100svh - 440px), 560px);
+  --phone-h: clamp(320px, calc(100svh - 440px), 560px);
   --phone-w: calc(var(--phone-h) * .48);
   --app-scale: calc((var(--phone-h) * .48 - 16px) / 360px);
   position: relative;

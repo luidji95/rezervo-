@@ -70,7 +70,7 @@ export function LandingStory({ children }: { children: ReactNode }) {
     function advanceScene(event: WheelEvent) {
       if (!media.matches || event.ctrlKey || event.defaultPrevented || event.deltaY === 0) return;
       const target = event.target instanceof Element ? event.target : null;
-      if (!target?.closest(".landing-page") || target.closest(".landing-modal")) return;
+      if (!target?.closest(".landing-page") || target.closest(".landing-modal, dialog")) return;
       const faq = target.closest<HTMLElement>(".landing-faq__list");
       if (faq && (event.deltaY < 0 ? faq.scrollTop > 1 : faq.scrollTop + faq.clientHeight < faq.scrollHeight - 1)) return;
 

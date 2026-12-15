@@ -404,3 +404,237 @@
   #product .landing-preview-grid > button:nth-child(even) { margin-top: clamp(135px, 20vh, 220px); }
   .landing-story #contact { min-height: 0; padding-block: 72px; }
 }
+
+/* Hero and feature orbit share the visible area between the persistent bars. */
+.landing-story #top {
+  --hero-header: 72px;
+  min-height: calc(100svh - var(--hero-header));
+  margin-top: var(--hero-header);
+  display: grid;
+  align-items: center;
+  padding-block: clamp(28px, 5vh, 64px);
+}
+.landing-story #top .landing-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 58px);
+}
+.landing-story #top h1 {
+  font-size: clamp(37px, 4.05vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.landing-story #top h1 em {
+  background: linear-gradient(110deg, #f2d9ff 0%, #dba1ff 55%, #b98af8);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.landing-story #top .landing-hero__visual { min-width: 0; padding: 0; }
+.landing-story #top .landing-hero__visual .landing-product-shot { transform: none; }
+.landing-story #top .landing-orbit { display: none; }
+.landing-story #top .landing-float--one { left: 12px; right: auto; bottom: 12px; }
+.landing-story #top .landing-float--two { top: 12px; right: 12px; left: auto; }
+.landing-story #features { display: grid; align-items: center; }
+.landing-story #features .landing-section__heading { max-width: none; margin: 0 auto 16px; text-align: center; }
+.landing-feature-orbit { position: relative; color: #fff6ff; }
+.landing-feature-orbit__diagram { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.landing-feature-orbit__arc, .landing-feature-orbit__beam { fill: none; stroke: #e1affe; stroke-width: 2; filter: drop-shadow(0 0 5px #d196ff); }
+.landing-feature-orbit__beam { stroke-width: 1; opacity: .8; stroke-dasharray: 1; }
+.landing-feature-orbit__options button {
+  width: 220px;
+  min-height: 106px;
+  padding: 12px;
+  text-align: left;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  background: #281632;
+  color: #fff6ff;
+  border: 1px solid #b899c8;
+  border-radius: 16px;
+  opacity: .65;
+  transition: opacity .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.landing-feature-orbit__options button:is(:hover, :focus-visible, [aria-pressed="true"]) { opacity: 1; }
+.landing-feature-orbit__options button[aria-pressed="true"] { border: 2px solid #db9cff; padding: 11px; box-shadow: 0 0 22px #c476ed75; }
+.landing-feature-orbit__options strong { display: flex; gap: 7px; align-items: center; font-size: .96rem; }
+.landing-feature-orbit__options svg, .landing-feature-orbit__detail li svg { flex: 0 0 auto; color: #e5b3ff; }
+.landing-feature-orbit__options span { font-size: .85rem; }
+.landing-feature-orbit__center {
+  display: grid;
+  align-items: center;
+  border: 1px solid #e0afff75;
+  border-radius: 22px;
+  background: #2c1938;
+  box-shadow: 0 0 44px #b86bef50;
+  padding: 15px;
+}
+.landing-feature-orbit__detail { display: grid; grid-template-columns: 1fr .86fr; align-items: center; gap: 12px; }
+.landing-feature-orbit__detail h3 { margin: 4px 0; color: #fff6ff; font-size: 1.18rem; }
+.landing-feature-orbit__detail .landing-eyebrow { color: #f0d7ff; }
+.landing-feature-orbit__detail ul { display: grid; gap: 5px; list-style: none; padding: 0; margin: 12px 0; }
+.landing-feature-orbit__detail li { display: flex; align-items: flex-start; gap: 5px; color: #f1dff8; font-size: .8rem; line-height: 1.25; }
+.landing-feature-orbit__detail .landing-button { min-height: 36px; padding: 7px 12px; font-size: .82rem; }
+.landing-feature-orbit__shot { border: 0; padding: 0; background: none; border-radius: 14px; min-width: 0; }
+.landing-feature-orbit__lightbox { padding: 0; width: min(1000px, 90vw); border: 1px solid #b786ca; border-radius: 20px; background: #291838; color: white; }
+.landing-feature-orbit__lightbox::backdrop { background: #150c1cdb; }
+.landing-feature-orbit__lightbox > div { position: relative; padding: 44px 14px 14px; }
+.landing-feature-orbit__lightbox button { position: absolute; top: 8px; right: 10px; color: inherit; background: transparent; border: 0; }
+
+@media (min-width: 1024px) {
+  .landing-feature-orbit { height: clamp(355px, 44svh, 455px); }
+  .landing-feature-orbit__options button { position: absolute; transform: translate(-50%, -50%); }
+  .landing-feature-orbit__center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(43%, 460px);
+    height: 244px;
+    transform: translate(-50%, -50%);
+  }
+}
+@media (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .landing-story #top {
+    margin-top: 0;
+    min-height: calc(100svh - var(--hero-header));
+    padding-block: calc(var(--hero-header) + 24px) 106px;
+  }
+  .landing-story #features { padding-block: 80px 104px; }
+}
+@media (max-width: 1023px) {
+  .landing-feature-orbit__diagram { display: none; }
+  .landing-feature-orbit__options { display: flex; gap: 8px; overflow-x: auto; padding: 6px 3px 12px; }
+  .landing-feature-orbit__options button { flex: 0 0 190px; }
+}
+@media (max-width: 720px) {
+  .landing-story #top .landing-hero__grid { grid-template-columns: 1fr; gap: 22px; }
+  .landing-story #top h1 { font-size: clamp(32px, 9vw, 47px); }
+  .landing-story #top .landing-hero__visual { width: 100%; }
+  .landing-feature-orbit__detail { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-feature-orbit__detail { animation: landing-orbit-fade .2s ease both; }
+  .landing-feature-orbit__beam { animation: landing-orbit-beam .6s ease both; }
+  @keyframes landing-orbit-beam { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+
+/* Product screens and FAQ sit within the same scene bounds as the orbit. */
+.landing-story :is(#product, #faq) {
+  min-height: calc(100svh - 72px);
+  display: grid;
+  align-items: center;
+  padding-block: 64px;
+}
+.landing-story :is(#product, #faq) .landing-section__heading { max-width: none; margin: 0 auto 28px; text-align: center; }
+.landing-preview-grid--curve {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+.landing-preview-grid--curve::before,
+.landing-faq--scattered .landing-faq__list::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 10% 16%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #a25cff, transparent 72%);
+  filter: blur(80px);
+  opacity: .35;
+}
+.landing-preview-curve { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.landing-preview-slot { min-width: 0; align-self: start; }
+.landing-preview-slot:nth-of-type(even) { margin-top: clamp(80px, 13svh, 150px); }
+.landing-preview-slot > button {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: block;
+  border: 1px solid #f4d9ff5e;
+  border-radius: 17px;
+  padding: 5px;
+  text-align: left;
+  color: #fff5ff;
+  background: #2a1837;
+}
+.landing-preview-slot .landing-product-shot { aspect-ratio: 16 / 10; }
+.landing-preview-slot .landing-play { width: 41px; height: 41px; margin: -20px 0 0 -20px; top: 39%; }
+.landing-preview-caption { display: grid; padding: 8px 6px; }
+.landing-preview-caption small { color: #e6c9f1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.landing-preview-dot { position: absolute; top: var(--preview-dot-y, calc(50% - 4px)); left: -4px; width: 8px; height: 8px; background: #8b5cf6; border-radius: 50%; box-shadow: 0 0 11px #b18bff; transition: transform .2s ease, box-shadow .2s ease; }
+.landing-preview-slot button:is(:hover,:focus-visible) .landing-preview-dot { transform: scale(1.5); box-shadow: 0 0 16px #e5caff; }
+
+.landing-story #faq .landing-faq--scattered { display: block; }
+.landing-story #faq .landing-faq--scattered .landing-faq__list { isolation: isolate; position: relative; max-height: none; overflow: visible; }
+.landing-faq--scattered .landing-faq__item { border: 0; background: transparent; }
+.landing-faq--scattered .landing-faq__item h3 { margin: 0; }
+.landing-faq--scattered .landing-faq__item h3 button { justify-content: flex-start; gap: 10px; padding: 16px 22px; font-weight: 750; border: 1px solid #eadbf2; border-radius: 24px; background: #fff; color: #24172e; box-shadow: 0 8px 20px #160d2338; }
+.landing-faq__mark { flex: 0 0 21px; width: 21px; height: 21px; text-align: center; border-radius: 50%; line-height: 21px; background: #eedbff; color: #61339d; }
+.landing-faq--scattered .landing-faq__list.has-open-dialog { filter: blur(4px); opacity: .3; }
+.landing-faq__dialog { width: min(calc(100% - 32px), 560px); max-height: calc(100svh - 100px); padding: 0; border: 1px solid #dfc7f2; border-radius: 24px; background: #fff; color: #23152d; }
+.landing-faq__dialog > div { position: relative; padding: 30px; }
+.landing-faq__dialog h3 { margin: 0 30px 10px 0; font-size: 1.3rem; }
+.landing-faq__dialog button { position: absolute; top: 12px; right: 12px; color: #5d3384; background: transparent; border: 0; }
+.landing-faq__dialog::backdrop { background: #1a0a2b73; }
+
+@media (min-width: 1024px) {
+  .landing-faq--scattered .landing-faq__list { height: clamp(310px, 43svh, 470px); }
+  .landing-faq--scattered .landing-faq__item {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: max-content;
+    max-width: min(29%, 340px);
+    transform: translate(-50%, -50%) rotate(var(--angle));
+  }
+}
+@media (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .landing-story :is(#product, #faq) { padding-block: 80px 144px; }
+}
+@media (max-width: 1023px) {
+  .landing-preview-grid--curve { grid-template-columns: 1fr; max-width: 500px; margin-inline: auto; }
+  .landing-preview-slot:nth-of-type(even) { margin-top: 0; }
+  .landing-preview-curve, .landing-preview-dot { display: none; }
+  .landing-faq--scattered .landing-faq__item { --dy: 0px !important; --dx: -70px !important; }
+  .landing-faq--scattered .landing-faq__item:nth-child(even) { --dx: 70px !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-page #faq.is-arrived .landing-faq__item { animation: landing-faq-arrive .6s cubic-bezier(.34,1.56,.64,1) calc(var(--index)*120ms) both; }
+  .landing-page #product.is-arrived .landing-preview-slot button { --entry-y:-38px; animation: landing-scene-entry .55s ease var(--entry-delay,0s) both; }
+  .landing-page #product.is-arrived .landing-preview-slot:nth-of-type(even) button { --entry-y:48px; }
+  .landing-preview-slot:nth-of-type(2) { --entry-delay:.12s; }
+  .landing-preview-slot:nth-of-type(3) { --entry-delay:.24s; }
+  .landing-preview-slot:nth-of-type(4) { --entry-delay:.36s; }
+  .landing-preview-slot:nth-of-type(5) { --entry-delay:.48s; }
+  @keyframes landing-faq-arrive {
+    from { opacity: 0; translate: var(--dx) var(--dy); scale: .9; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .landing-page #faq.is-arrived .landing-faq__item button { animation: landing-faq-float calc(4.5s + var(--index)*.15s) ease-in-out calc(1.6s + var(--index)*.12s) infinite alternate; }
+  @keyframes landing-faq-float { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .landing-page #faq.is-arrived .landing-faq__item { animation-delay: calc(var(--index)*80ms); }
+}
+
+.landing-story :is(#top, #features, #product, #faq) { grid-template-columns: minmax(0, 1fr); }
+.landing-feature-orbit, .landing-feature-orbit__options { min-width: 0; max-width: 100%; }
+
+.landing-story #top h1 { font-size: clamp(33px, 3.5vw, 53px); text-wrap: initial; }
+@media (max-width: 720px) {
+  .landing-story #top h1 { font-size: clamp(27px, 7.4vw, 43px); }
+  .landing-story #features { padding-block: 48px; }
+  .landing-story #features .landing-section__heading h2 { font-size: 30px; }
+  .landing-feature-orbit__detail { grid-template-columns: minmax(0, 1fr) minmax(0, 30%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page #faq.is-arrived .landing-faq__item { animation: landing-orbit-fade .16s ease both; }
+}
+
+@keyframes landing-orbit-fade { from { opacity: 0; } to { opacity: 1; } }

@@ -34,7 +34,7 @@ export function PricingCards({ plans, compact = false }: { plans: PublicPlan[]; 
       const presentation = PLAN_PRESENTATIONS.find((item) => item.code === plan.code)!;
       const premium = plan.code === "premium";
       const href = getPricingCtaHref({ authenticated: Boolean(user), salonState, plan: plan.code, readOnly: entitlements?.isReadOnly });
-      return <article key={plan.code} className={`${styles.card} ${plan.code === "pro" ? styles.recommended : ""}`}>
+      return <article key={plan.code} data-plan={plan.code} className={`${styles.card} ${plan.code === "pro" ? styles.recommended : ""}`}>
         <div className={styles.top}><h3>{plan.name}</h3>{plan.code === "pro" && <span>Preporučeno</span>}{premium && <span>Uskoro</span>}</div>
         <div className={styles.price}><strong>{premium ? "od " : ""}{formatPlanPrice(plan.monthlyPrice, plan.currency)}</strong><small>/ mesečno</small></div>
         <p>{presentation.description}</p>

@@ -8,17 +8,8 @@ import {
   ArrowRight,
   BarChart3,
   Bell,
-  Bot,
-  CalendarCheck,
   CalendarDays,
-  CalendarX2,
   Check,
-  Contact,
-  Lightbulb,
-  Link2,
-  Mail,
-  Menu,
-  MessageSquareText,
   Play,
   Sparkles,
   UserRound,
@@ -29,8 +20,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useAuthorization } from "@/context/AuthorizationContext";
 import { PricingCards } from "@/features/pricing/components/PricingCards";
 import type { PublicPlan } from "@/features/pricing/types";
-import { SUPPORT_MAILTO } from "@/features/billing/services/supportContact";
 import { FAQ_ITEMS } from "./faqItems";
+import { LandingFooter, LandingNav } from "./LandingChrome";
 import { LandingStory } from "./LandingStory";
 
 type FeatureId = "appointments" | "clients" | "team" | "statistics";
@@ -87,23 +78,6 @@ const features: Array<{
   },
 ];
 
-// Kartice "Zašto Rezervo" opisuju samo ono što proizvod danas radi; AI recepcionista je jasno označen kao buduća funkcija.
-const whyCards: Array<{ icon: typeof CalendarDays; title: string; text: string; note?: string; soon?: true }> = [
-  { icon: CalendarCheck, title: "Online zakazivanje", text: "Klijent preko vašeg linka bira uslugu, zaposlenog i slobodan termin." },
-  { icon: CalendarDays, title: "Pregledan kalendar", text: "Raspored celog tima, detalji termina i pomeranje rezervacija na jednom mestu." },
-  { icon: Contact, title: "Kartoni klijenata", text: "Kontakt, istorija poseta i napomene uz termine, pregledno za ceo tim." },
-  { icon: MessageSquareText, title: "SMS obaveštenja", text: "Klijent dobija SMS potvrdu odmah nakon rezervacije i podsetnik pre dolaska na termin." },
-  { icon: CalendarX2, title: "Jednostavno otkazivanje", text: "Posle rezervacije klijent dobija privatni link i može sam da otkaže termin najkasnije dva sata pre početka." },
-  { icon: Bot, title: "AI recepcionista", text: "Radimo na pomoćniku koji će odgovarati na česta pitanja klijenata i pomagati pri zakazivanju.", soon: true },
-];
-
-const flowSteps = [
-  { title: "Napravite nalog", text: "Unesite naziv salona, kontakt i adresu." },
-  { title: "Podesite ponudu", text: "Dodajte usluge sa cenom i trajanjem, zaposlene i radno vreme." },
-  { title: "Podelite link", text: "Link za zakazivanje stavite na Instagram, sajt ili pošaljite u poruci." },
-  { title: "Primite rezervaciju", text: "Klijent bira slobodan termin, a rezervacija se odmah pojavljuje u kalendaru." },
-];
-
 const productScreens = [
   { id: "dashboard", title: "Dashboard", subtitle: "Dnevni pregled salona", src: "/landing/dashboard.webp", videoSrc: "/landing/videos/dashboard-showcase.mp4" },
   { id: "calendar", title: "Kalendar", subtitle: "Raspored termina i tima", src: "/landing/calendar.webp", videoSrc: "/landing/videos/calendar-showcase.mp4" },
@@ -112,40 +86,11 @@ const productScreens = [
   { id: "statistics", title: "Statistika", subtitle: "Trendovi i KPI", src: "/landing/statistics.webp", videoSrc: "/landing/videos/statistics-showcase.mp4" },
 ];
 
-const availableToday = [
-  { title: "Kalendar i tim", text: "Termini, zaposleni, radno vreme i dozvole." },
-  { title: "Usluge i klijenti", text: "Ponuda salona i kartoni klijenata." },
-  { title: "Javno zakazivanje i otkazivanje", text: "Link za klijente i otkazivanje preko privatnog linka." },
-];
-
-const SUGGESTION_MAILTO = `${SUPPORT_MAILTO}?subject=${encodeURIComponent("Predlog za Rezervo")}`;
-
-// Mali ilustrativni prikazi koraka; sadrže samo primer podataka, bez rezultata ili statistike.
-function FlowMock({ index }: { index: number }) {
-  if (index === 0) return <div className="landing-mock" aria-hidden="true">
-    <div className="landing-mock__field"><small>Naziv salona</small><span>Vaš salon</span></div>
-    <div className="landing-mock__field"><small>Telefon</small><span className="landing-mock__line" /></div>
-    <div className="landing-mock__field"><small>Adresa</small><span className="landing-mock__line landing-mock__line--short" /></div>
-  </div>;
-  if (index === 1) return <div className="landing-mock" aria-hidden="true">
-    <div className="landing-mock__row"><strong>Šišanje</strong><small>30 min</small></div>
-    <div className="landing-mock__row"><strong>Feniranje</strong><small>45 min</small></div>
-    <div className="landing-mock__chips"><span><UsersRound /> Zaposleni</span><span><CalendarDays /> Pon–Sub</span></div>
-  </div>;
-  if (index === 2) return <div className="landing-mock" aria-hidden="true">
-    <div className="landing-mock__link"><Link2 /><span>/book/vas-salon</span></div>
-    <div className="landing-mock__chips"><span>Instagram</span><span>Sajt</span><span>Poruka</span></div>
-  </div>;
-  return <div className="landing-mock" aria-hidden="true">
-    <div className="landing-mock__steps"><span className="is-done">Usluga</span><span className="is-done">Termin</span><span className="is-done">Podaci</span><span>Potvrda</span></div>
-    <div className="landing-mock__event"><small>10:30</small><strong>Nova rezervacija</strong><span>Šišanje</span></div>
-  </div>;
-}
-
 const FAQ_POSITIONS = [
   [15, 15, -3, -1, 0], [49, 12, 2, 0, -1], [84, 17, 3, 1, 0],
   [16, 50, 2, -1, 0], [83, 52, -3, 1, 0],
   [15, 85, -2, 0, 1], [50, 83, 3, 0, 1], [85, 86, -2, 0, 1],
+  [50, 49, -1, 0, -1],
 ] as const;
 
 function FaqAnswer({ item }: { item: (typeof FAQ_ITEMS)[number] }) {
@@ -321,10 +266,6 @@ function ProductGallery({ onPreview }: { onPreview: (item: (typeof productScreen
   </div>;
 }
 
-function Brand() {
-  return <span className="landing-brand"><span>R</span>Rezervo</span>;
-}
-
 function ProductShot({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
   return <div className="landing-product-shot">
     <Image src={src} alt={alt} fill priority={priority} sizes="(max-width: 720px) 100vw, (max-width: 1100px) 90vw, 1100px" />
@@ -411,7 +352,6 @@ export function LandingPage({ plans }: { plans: PublicPlan[] | null }) {
   const { user, loading } = useAuth();
   const { resolution } = useAuthorization();
   const landingRef = useRef<HTMLElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [preview, setPreview] = useState<(typeof productScreens)[number] | null>(null);
 
   useEffect(() => {
@@ -455,7 +395,7 @@ export function LandingPage({ plans }: { plans: PublicPlan[] | null }) {
   if (user) return <main className="landing-auth-loading" aria-label="Preusmeravanje na kontrolnu tablu"><span /></main>;
 
   return <main className="landing-page" ref={landingRef}>
-    <nav className="landing-nav"><div className="landing-shell landing-nav__inner"><a href="#top" aria-label="Rezervo početna"><Brand /></a><button className="landing-nav__toggle" type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Otvori navigaciju">{menuOpen ? <X /> : <Menu />}</button><div className={`landing-nav__links ${menuOpen ? "is-open" : ""}`}><a href="#features" onClick={() => setMenuOpen(false)}>Funkcionalnosti</a><a href="#pricing" onClick={() => setMenuOpen(false)}>Paketi</a><a href="#roadmap" onClick={() => setMenuOpen(false)}>Šta pripremamo</a><a href="#faq" onClick={() => setMenuOpen(false)}>Česta pitanja</a><Link href="/auth/login">Prijavi se</Link><Link className="landing-button landing-button--small" href="/auth/register?next=%2Fonboarding">Započni besplatno</Link></div></div></nav>
+    <LandingNav />
 
     <LandingStory>
     <section className="landing-hero" id="top" tabIndex={-1}><div className="landing-shell landing-hero__grid"><div className="landing-hero__copy"><span className="landing-eyebrow"><Sparkles size={15} /> Napravljeno za moderan salon</span><h1><span>Klijenti zakazuju sami.</span> <em>Vi radite ono<br />što volite.</em></h1><p>Online zakazivanje, kalendar zaposlenih i baza klijenata za frizerske, barber i beauty salone — bez poziva i poruka u 11 uveče.</p><div className="landing-hero__actions"><Link className="landing-button" href="/auth/register">Započni besplatno <ArrowRight size={18} /></Link><Link className="landing-button landing-button--secondary" href="/auth/login">Prijavi se</Link></div><div className="landing-hero__trust"><span><Check /> Bez instalacije</span><span><Check /> Radi na svim uređajima</span></div></div><div className="landing-hero__visual"><div className="landing-orbit landing-orbit--one" /><div className="landing-orbit landing-orbit--two" /><ProductShot src="/landing/dashboard.webp" alt="Rezervo dashboard sa dnevnim pregledom salona" priority /><span className="landing-float landing-float--one"><CalendarDays /> 8 termina danas</span><span className="landing-float landing-float--two"><Bell /> Nova rezervacija</span></div></div></section>
@@ -464,17 +404,9 @@ export function LandingPage({ plans }: { plans: PublicPlan[] | null }) {
 
     <section className="landing-section landing-section--tinted" id="product" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Jedan sistem, ceo salon</span><h2>Kako izgleda Rezervo.</h2><p>Čist interfejs koji je dovoljno jednostavan za svakodnevni rad.</p></div><ProductGallery onPreview={setPreview} /></div></section>
 
-    <section className="landing-section" id="why" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Zašto Rezervo</span><h2>Alati koje salon koristi svakog dana.</h2><p>Od prve rezervacije do dolaska klijenta, sve je povezano u jednoj aplikaciji.</p></div><div className="landing-why-grid">{whyCards.map(({ icon: Icon, title, text, note, soon }) => <article key={title} className={soon ? "is-soon" : ""} data-reveal><div className="landing-why-grid__icon"><Icon /></div><h3>{title}{soon && <span className="landing-badge-soon">Uskoro</span>}</h3><p>{text}</p>{note && <small className="landing-why-grid__note">{note}</small>}</article>)}</div></div></section>
-
-    <section className="landing-section landing-section--dark" id="setup" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Počnite jednostavno</span><h2>Od naloga do prve rezervacije.</h2><p>Četiri koraka, od podešavanja salona do termina u kalendaru.</p></div><ol className="landing-flow">{flowSteps.map((step, index) => <li key={step.title} data-reveal><div className="landing-flow__head"><b>{index + 1}</b><div><h3>{step.title}</h3><p>{step.text}</p></div></div><FlowMock index={index} /></li>)}</ol></div></section>
+    {/* Slide order = child order of <LandingStory>. Next slide goes here: "Šta vidi vaš klijent". */}
 
     <section className="landing-section" id="pricing" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Paketi</span><h2>Pro funkcije 3 meseca besplatno.</h2></div>{plans ? <PricingCards plans={plans} compact /> : <div className="landing-pricing-unavailable" role="status"><h3>Paketi trenutno nisu dostupni</h3><p>Informacije o paketima trenutno nisu dostupne. Pokušajte ponovo uskoro.</p></div>}<div className="landing-pricing-link"><Link href="/pricing">Pogledajte kompletno poređenje paketa <ArrowRight size={17} /></Link></div></div></section>
-
-    <section className="landing-section" id="roadmap" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Razvoj proizvoda</span><h2>Rezervo raste zajedno sa vašim salonom.</h2><p>Razvijamo Rezervo prema potrebama salona, da svakodnevni posao bude jednostavniji.</p></div><div className="landing-growth">
-      <div className="landing-growth__card landing-growth__card--today" data-reveal><header><Check /><span>Dostupno danas</span></header><ul>{availableToday.map((item) => <li key={item.title}><strong>{item.title}</strong><small>{item.text}</small></li>)}</ul></div>
-      <div className="landing-growth__card landing-growth__card--next" data-reveal><header><Sparkles /><span>U pripremi</span></header><div className="landing-growth__next"><Bot /><div><strong>AI recepcionista</strong><p>AI recepcionista je u pripremi. Detalje ćemo objaviti kada bude spreman.</p></div></div><a className="landing-button landing-button--secondary landing-growth__demo" href="/demo/ai-recepcioner">Isprobajte demo <ArrowRight size={17} /></a></div>
-      <div className="landing-growth__card landing-growth__card--voice" data-reveal><header><Lightbulb /><span>Vaše iskustvo usmerava razvoj</span></header><p>Šta bi vašem salonu najviše olakšalo posao? Pošaljite nam predlog, a mi ga razmatramo pri planiranju narednih funkcija.</p><a className="landing-button landing-button--secondary" href={SUGGESTION_MAILTO}><Mail size={17} /> Pošaljite predlog</a></div>
-    </div></div></section>
 
     <FaqSection />
 
@@ -483,7 +415,7 @@ export function LandingPage({ plans }: { plans: PublicPlan[] | null }) {
     </section>
     </LandingStory>
 
-    <footer className="landing-footer"><div className="landing-shell"><div><Brand /><p>Moderna platforma za upravljanje salonima.</p></div><div><Link href="/auth/login">Login</Link><Link href="/auth/register">Registracija</Link><a href="#features">Funkcionalnosti</a><a href="#roadmap">Razvoj proizvoda</a><a href="#faq">Česta pitanja</a></div></div><div className="landing-shell landing-footer__bottom">© {new Date().getFullYear()} Rezervo. Sva prava zadržana.</div></footer>
+    <LandingFooter />
 
     {preview && <div className="landing-modal" role="dialog" aria-modal="true" aria-label={`${preview.title} prikaz`} onMouseDown={(event) => { if (event.currentTarget === event.target) setPreview(null); }}><div><button type="button" onClick={() => setPreview(null)} aria-label="Zatvori prikaz"><X /></button><ProductVideo src={preview.videoSrc} poster={preview.src} label={`${preview.title}, video prikaz Rezervo aplikacije`} controls /><h3>{preview.title}</h3><p>{preview.subtitle}</p></div></div>}
   </main>;

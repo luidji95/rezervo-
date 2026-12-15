@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/features/landing/LandingPage";
+import "@/app/book/[slug]/public-booking.css";
 import "@/features/landing/landing.css";
 import { getPublicPlanCatalog } from "@/features/pricing/services/publicPlanCatalog";
 

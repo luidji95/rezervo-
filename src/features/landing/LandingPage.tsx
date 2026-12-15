@@ -21,6 +21,7 @@ import { useAuthorization } from "@/context/AuthorizationContext";
 import { PricingCards } from "@/features/pricing/components/PricingCards";
 import type { PublicPlan } from "@/features/pricing/types";
 import { FAQ_ITEMS } from "./faqItems";
+import { ClientBookingDemo } from "./ClientBookingDemo";
 import { LandingFooter, LandingNav } from "./LandingChrome";
 import { LandingStory } from "./LandingStory";
 
@@ -404,7 +405,8 @@ export function LandingPage({ plans }: { plans: PublicPlan[] | null }) {
 
     <section className="landing-section landing-section--tinted" id="product" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Jedan sistem, ceo salon</span><h2>Kako izgleda Rezervo.</h2><p>Čist interfejs koji je dovoljno jednostavan za svakodnevni rad.</p></div><ProductGallery onPreview={setPreview} /></div></section>
 
-    {/* Slide order = child order of <LandingStory>. Next slide goes here: "Šta vidi vaš klijent". */}
+    {/* Slide order = child order of <LandingStory>. */}
+    <section className="landing-section" id="client" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Za vaše klijente</span><h2>Zakazivanje za 30 sekundi. Bez poziva.</h2><p>Klijent otvori vaš link, izabere uslugu i termin, i gotovo. Vi dobijete obaveštenje, on dobije potvrdu.</p></div><ClientBookingDemo /></div></section>
 
     <section className="landing-section" id="pricing" tabIndex={-1}><div className="landing-shell"><div className="landing-section__heading" data-reveal><span>Paketi</span><h2>Pro funkcije 3 meseca besplatno.</h2></div>{plans ? <PricingCards plans={plans} compact /> : <div className="landing-pricing-unavailable" role="status"><h3>Paketi trenutno nisu dostupni</h3><p>Informacije o paketima trenutno nisu dostupne. Pokušajte ponovo uskoro.</p></div>}<div className="landing-pricing-link"><Link href="/pricing">Pogledajte kompletno poređenje paketa <ArrowRight size={17} /></Link></div></div></section>
 

@@ -20,6 +20,8 @@ export function LandingStory({ children }: { children: ReactNode }) {
       (node): node is HTMLElement => node instanceof HTMLElement,
     );
     let frame = 0;
+    let lastWheel = -Infinity;
+    let slideStarted = -Infinity;
 
     const scrollDistance = () => container.offsetHeight - viewport.offsetHeight;
     const update = () => {
@@ -60,11 +62,36 @@ export function LandingStory({ children }: { children: ReactNode }) {
       if (Math.abs(bounds.left) > viewport!.clientWidth / 2) navigate(section.id, "instant");
     }
 
+    function advanceScene(event: WheelEvent) {
+      if (!media.matches || event.ctrlKey || event.defaultPrevented || event.deltaY === 0) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target?.closest(".landing-page") || target.closest(".landing-modal, .landing-faq__list")) return;
+
+      const distance = scrollDistance();
+      if (distance <= 0) return;
+      event.preventDefault();
+
+      const now = performance.now();
+      const previousWheel = lastWheel;
+      lastWheel = now;
+      // Cancel the remaining momentum from the same trackpad gesture.
+      if (now - previousWheel < 110 || now - slideStarted < 440) return;
+
+      const offset = -container!.getBoundingClientRect().top;
+      const step = distance / (sections.length - 1);
+      const currentIndex = Math.round(offset / step);
+      const nextIndex = Math.max(0, Math.min(sections.length - 1, currentIndex + Math.sign(event.deltaY)));
+      if (nextIndex === currentIndex) return;
+      slideStarted = now;
+      navigate(sections[nextIndex].id, "smooth");
+    }
+
     const followHash = () => navigate(window.location.hash.slice(1), "instant");
     const page = container.closest(".landing-page");
     page?.addEventListener("click", followAnchor as EventListener);
     panels.addEventListener("focusin", followFocus);
     window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("wheel", advanceScene, { passive: false });
     window.addEventListener("resize", schedule);
     window.addEventListener("hashchange", followHash);
     media.addEventListener("change", schedule);
@@ -76,6 +103,7 @@ export function LandingStory({ children }: { children: ReactNode }) {
       page?.removeEventListener("click", followAnchor as EventListener);
       panels.removeEventListener("focusin", followFocus);
       window.removeEventListener("scroll", schedule);
+      window.removeEventListener("wheel", advanceScene);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("hashchange", followHash);
       media.removeEventListener("change", schedule);

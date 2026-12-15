@@ -22,6 +22,7 @@ import { PricingCards } from "@/features/pricing/components/PricingCards";
 import type { PublicPlan } from "@/features/pricing/types";
 import { FAQ_ITEMS } from "./faqItems";
 import { ClientBookingDemo } from "./ClientBookingDemo";
+import { FinalCta } from "./FinalCta";
 import { LandingFooter, LandingNav } from "./LandingChrome";
 import { LandingStory } from "./LandingStory";
 
@@ -412,9 +413,7 @@ export function LandingPage({ plans }: { plans: PublicPlan[] | null }) {
 
     <FaqSection />
 
-    <section className="landing-cta" id="contact" tabIndex={-1}><div className="landing-shell" data-reveal><div><span>Spremni za bolju organizaciju?</span><h2>Pokrenite svoj salon uz Rezervo.</h2></div><Link className="landing-button landing-button--light" href="/auth/register">Započni besplatno <ArrowRight /></Link></div>
-
-    </section>
+    <FinalCta />
     </LandingStory>
 
     <LandingFooter />

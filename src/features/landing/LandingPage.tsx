@@ -352,7 +352,7 @@ function ProductVideo({ src, poster, label, controls = false }: { src: string; p
   </div>;
 }
 
-const ORBIT = { cx: 580, cy: 205, rx: 490, ry: 175 };
+const ORBIT = { cx: 580, cy: 205, rx: 549, ry: 196 };
 const FEATURE_ANGLES = [225, 315, 45, 135];
 function orbitPoint(degrees: number) {
   const radians = degrees * Math.PI / 180;

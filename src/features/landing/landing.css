@@ -643,3 +643,40 @@
   .landing-feature-orbit__options button { width: 190px; }
   .landing-feature-orbit__center { width: 46%; }
 }
+
+/* Landing reorganization: one heading rhythm for every scene, Paketi as a centred scene,
+   the recommended plan styled like the active orbit card, and the /razvoj-proizvoda subpage. */
+.landing-story .landing-section__heading,
+.landing-subpage .landing-section__heading { max-width: none; margin: 0 auto 28px; text-align: center; }
+.landing-story .landing-section__heading :is(h2, h1),
+.landing-subpage .landing-section__heading :is(h2, h1) { margin: 12px 0 0; }
+.landing-story .landing-section__heading p,
+.landing-subpage .landing-section__heading p { max-width: 640px; margin: 14px auto 0; }
+.landing-story #features .landing-section__heading { margin-bottom: 28px; }
+.landing-story #pricing { min-height: calc(100svh - 72px); display: grid; align-items: center; padding-block: 64px; }
+.landing-story #pricing article[data-plan="pro"] { border: 2px solid #db9cff; box-shadow: 0 0 22px #c476ed75; }
+.landing-story #faq .landing-faq { max-width: none; }
+.landing-story #contact h2 { font-size: clamp(40px, 4.1vw, 52px); line-height: 1.08; letter-spacing: -.045em; }
+@media (max-width: 720px) { .landing-story #contact h2 { font-size: 32px; } }
+@media (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .landing-story #pricing { padding-block: 80px 144px; }
+  .landing-story #pricing .landing-section__heading + div { gap: 16px; }
+  .landing-story #pricing .landing-section__heading + div > p { max-width: 920px; padding-block: 9px; }
+  .landing-story #pricing article { padding: 16px 20px; }
+  .landing-story #pricing article[data-plan="pro"] { padding: 15px 19px; }
+  .landing-story #pricing article > div:nth-child(2) { margin-top: 10px; }
+  .landing-story #pricing article > p { min-height: 0; margin-block: 8px; }
+  .landing-story #pricing article ul { gap: 6px; margin: 12px 0; }
+  .landing-story #pricing .landing-pricing-link { margin-top: 14px; }
+}
+
+.landing-subpage #roadmap {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding-block: calc(72px + clamp(32px, 6svh, 72px)) 120px;
+  background: linear-gradient(90deg, #24152ff4, #321c3ac3), url("/landing/salon-station.webp") center / cover, #251532;
+}
+.landing-subpage .landing-section__heading { color: #fff7ff; }
+.landing-subpage .landing-section__heading :is(span, p) { color: #f0d9ff; }
+.landing-subpage .landing-section__heading h1 { font-size: clamp(34px, 4vw, 48px); line-height: 1.08; letter-spacing: -.045em; }

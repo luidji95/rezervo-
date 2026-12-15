@@ -45,6 +45,14 @@ export const FAQ_ITEMS: FaqItem[] = [
     answer: "Da. Zaposlenima možete omogućiti pristup kroz njihove naloge, uz dozvole koje odgovaraju njihovoj ulozi.",
   },
   {
+    // PROVERI pre objave: napisano samo iz koda (Supabase/PostgreSQL, RLS politike po salonu,
+    // clients_select_owner_or_manager, get_employee_appointment_clients). Region i backup se ne mogu
+    // potvrditi iz koda, pa nisu navedeni.
+    id: "podaci",
+    question: "Gde se čuvaju moji podaci i ko im ima pristup?",
+    answer: "Podaci salona čuvaju se u bazi podataka na Supabase platformi. Pristup ograničavaju pravila u samoj bazi, pa svaki salon vidi samo svoje podatke. Vlasnik i menadžer vide celu bazu klijenata, a zaposleni samo klijente sa svojih termina. Klijenti koji zakazuju preko vašeg linka ne vide podatke drugih klijenata.",
+  },
+  {
     id: "ai-recepcionista",
     question: "Da li je AI recepcionista već dostupan?",
     answer: "AI recepcionista je u pripremi.",
